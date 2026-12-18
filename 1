@@ -1,51 +1,59 @@
-local _0x1 = game:GetService("\76\105\103\104\116\105\110\103")
-local _0x2 = "\114\98\120\97\115\115\101\116\105\100\58\47\47\49\50\50\50\55\57\49\57\53\55\48\52\52\48\57"
+-- 天空盒自動維持版
 
-local function _0x3()
-    for _, _0x4 in ipairs(_0x1:GetChildren()) do
-        if _0x4:IsA("\83\107\121") or _0x4:IsA("\65\116\109\111\115\112\104\101\114") then
-            _0x4:Destroy()
+local Lighting = game:GetService("Lighting")
+
+local SKY_ID = "rbxassetid://122279195704409"
+
+-- 清除舊天空、Atmosphere 和 3D 雲層
+local function ClearOld()
+    for _, obj in ipairs(Lighting:GetChildren()) do
+        if obj:IsA("Sky") or obj:IsA("Atmosphere") then
+            obj:Destroy()
         end
     end
 
-    local _0x5 = workspace:FindFirstChildOfClass("\84\101\114\114\97\105\110")
+    local Terrain = workspace:FindFirstChildOfClass("Terrain")
 
-    if _0x5 then
-        for _, _0x6 in ipairs(_0x5:GetChildren()) do
-            if _0x6:IsA("\67\108\111\117\100\115") then
-                _0x6:Destroy()
+    if Terrain then
+        for _, obj in ipairs(Terrain:GetChildren()) do
+            if obj:IsA("Clouds") then
+                obj:Destroy()
             end
         end
     end
 end
 
-local function _0x7()
-    _0x3()
+-- 建立新天空盒
+local function ApplySky()
+    ClearOld()
 
-    local _0x8 = Instance.new("\83\107\121")
-    _0x8.Name = "\83\75\89"
+    local Sky = Instance.new("Sky")
+    Sky.Name = "SKY"
 
-    for _, _0x9 in ipairs({
-        "\66\107", "\68\110", "\70\116",
-        "\76\102", "\82\116", "\85\112"
-    }) do
-        _0x8["Skybox" .. _0x9] = _0x2
-    end
+    Sky.SkyboxBk = SKY_ID
+    Sky.SkyboxDn = SKY_ID
+    Sky.SkyboxFt = SKY_ID
+    Sky.SkyboxLf = SKY_ID
+    Sky.SkyboxRt = SKY_ID
+    Sky.SkyboxUp = SKY_ID
 
-    _0x8.CelestialBodiesShown = false
-    _0x8.Parent = _0x1
+    Sky.CelestialBodiesShown = false
+    Sky.Parent = Lighting
 end
 
-_0x7()
+-- 初次套用
+ApplySky()
 
-_0x1.ChildAdded:Connect(function(_0x10)
-    if _0x10:IsA("\83\107\121") and _0x10.Name ~= "\83\75\89" then
-        task.defer(_0x7)
+-- 偵測其他天空盒新增
+Lighting.ChildAdded:Connect(function(obj)
+    if obj:IsA("Sky") and obj.Name ~= "SKY" then
+        task.defer(ApplySky)
     end
 end)
 
-_0x1.ChildRemoved:Connect(function(_0x11)
-    if _0x11:IsA("\83\107\121") and _0x11.Name == "\83\75\89" then
-        task.defer(_0x7)
+-- 偵測自己的天空盒被移除
+Lighting.ChildRemoved:Connect(function(obj)
+    if obj:IsA("Sky") and obj.Name == "SKY" then
+        task.defer(ApplySky)
     end
 end)
