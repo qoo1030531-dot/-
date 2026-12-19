@@ -1,41 +1,45 @@
--- 天空盒自動維持版
+-- Roblox 六面天空盒自動維持版
 
 local Lighting = game:GetService("Lighting")
 
-local SKY_ID = "rbxassetid://78412364852835"
+local SkyIDs = {
+    Up = "rbxassetid://120019602173294",
+    Dn = "rbxassetid://120019602173294",
 
--- 清除舊天空、Atmosphere 和 3D 雲層
-local function ClearOld()
-    for _, obj in ipairs(Lighting:GetChildren()) do
-        if obj:IsA("Sky") or obj:IsA("Atmosphere") then
-            obj:Destroy()
+    Ft = "rbxassetid://120708209304962",
+    Bk = "rbxassetid://120708209304962",
+
+    Lf = "rbxassetid://95378124423381",
+    Rt = "rbxassetid://95378124423381"
+}
+
+local function ClearOldSky()
+    for _, v in ipairs(Lighting:GetChildren()) do
+        if v:IsA("Sky") or v:IsA("Atmosphere") then
+            v:Destroy()
         end
     end
 
     local Terrain = workspace:FindFirstChildOfClass("Terrain")
 
     if Terrain then
-        for _, obj in ipairs(Terrain:GetChildren()) do
-            if obj:IsA("Clouds") then
-                obj:Destroy()
+        for _, v in ipairs(Terrain:GetChildren()) do
+            if v:IsA("Clouds") then
+                v:Destroy()
             end
         end
     end
 end
 
--- 建立新天空盒
 local function ApplySky()
-    ClearOld()
+    ClearOldSky()
 
     local Sky = Instance.new("Sky")
     Sky.Name = "SKY"
 
-    Sky.SkyboxBk = SKY_ID
-    Sky.SkyboxDn = SKY_ID
-    Sky.SkyboxFt = SKY_ID
-    Sky.SkyboxLf = SKY_ID
-    Sky.SkyboxRt = SKY_ID
-    Sky.SkyboxUp = SKY_ID
+    for face, id in pairs(SkyIDs) do
+        Sky["Skybox" .. face] = id
+    end
 
     Sky.CelestialBodiesShown = false
     Sky.Parent = Lighting
@@ -44,16 +48,16 @@ end
 -- 初次套用
 ApplySky()
 
--- 偵測其他天空盒新增
-Lighting.ChildAdded:Connect(function(obj)
-    if obj:IsA("Sky") and obj.Name ~= "SKY" then
+-- 偵測天空新增
+Lighting.ChildAdded:Connect(function(child)
+    if child:IsA("Sky") and child.Name ~= "SKY" then
         task.defer(ApplySky)
     end
 end)
 
--- 偵測自己的天空盒被移除
-Lighting.ChildRemoved:Connect(function(obj)
-    if obj:IsA("Sky") and obj.Name == "SKY" then
+-- 偵測天空刪除
+Lighting.ChildRemoved:Connect(function(child)
+    if child:IsA("Sky") and child.Name == "SKY" then
         task.defer(ApplySky)
     end
 end)
