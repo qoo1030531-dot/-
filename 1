@@ -2,15 +2,15 @@
 
 local Lighting = game:GetService("Lighting")
 
-local SkyIDs = {
+local IDs = {
     Up = "rbxassetid://120019602173294",
     Dn = "rbxassetid://120019602173294",
 
     Ft = "rbxassetid://120708209304962",
     Bk = "rbxassetid://120708209304962",
 
-    Lf = "rbxassetid://95378124423381",
-    Rt = "rbxassetid://95378124423381"
+    Lf = "rbxassetid://114949196339595",
+    Rt = "rbxassetid://114949196339595"
 }
 
 local function ClearOldSky()
@@ -37,7 +37,7 @@ local function ApplySky()
     local Sky = Instance.new("Sky")
     Sky.Name = "SKY"
 
-    for face, id in pairs(SkyIDs) do
+    for face, id in pairs(IDs) do
         Sky["Skybox" .. face] = id
     end
 
