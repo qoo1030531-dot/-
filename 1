@@ -1,4 +1,5 @@
--- Roblox 六面天空盒自動維持版
+
+-- Roblox 六面天空盒自動維持版（修正版）
 
 local Lighting = game:GetService("Lighting")
 
@@ -12,6 +13,9 @@ local IDs = {
     Lf = "rbxassetid://114949196339595",
     Rt = "rbxassetid://114949196339595"
 }
+
+local applying = false
+local pending = false
 
 local function ClearOldSky()
     for _, v in ipairs(Lighting:GetChildren()) do
@@ -32,6 +36,10 @@ local function ClearOldSky()
 end
 
 local function ApplySky()
+    if applying then return end
+
+    applying = true
+
     ClearOldSky()
 
     local Sky = Instance.new("Sky")
@@ -43,6 +51,19 @@ local function ApplySky()
 
     Sky.CelestialBodiesShown = false
     Sky.Parent = Lighting
+
+    applying = false
+end
+
+local function ScheduleApply()
+    if applying or pending then return end
+
+    pending = true
+
+    task.defer(function()
+        pending = false
+        ApplySky()
+    end)
 end
 
 -- 初次套用
@@ -51,13 +72,13 @@ ApplySky()
 -- 偵測天空新增
 Lighting.ChildAdded:Connect(function(child)
     if child:IsA("Sky") and child.Name ~= "SKY" then
-        task.defer(ApplySky)
+        ScheduleApply()
     end
 end)
 
 -- 偵測天空刪除
 Lighting.ChildRemoved:Connect(function(child)
     if child:IsA("Sky") and child.Name == "SKY" then
-        task.defer(ApplySky)
+        ScheduleApply()
     end
 end)
